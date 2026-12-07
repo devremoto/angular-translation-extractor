@@ -450,13 +450,15 @@ Every extraction run also generates a ready-to-use **Language Selector Component
 - `src/translate/tg-language-selector.component.ts` - Anguar standalone component
 - `src/translate/tg-language-selector.component.html` - Template with dropdown UI
 - `src/translate/tg-language-selector.component.css` - Professional styles with dark mode support
+- `src/translate/tg-language-resolver.ts` - Picks the language the app starts in (browser language, then `?lang=`, then the visitor's pick)
 
 ### Features
 
 - 🎨 **Professional UI** - Modern dropdown with flags, language names, and smooth animations
 - 🌓 **Dark Mode Support** - Automatically adapts to user's color scheme preference
 - 🔄 **Auto-Configuration** - Reads languages from your i18n-languages.json
-- 💾 **Persistent Selection** - Saves user's language choice to localStorage
+- 💾 **Persistent Selection** - Saves the visitor's choice for the rest of the visit (sessionStorage); it wins on every later page
+- 🧭 **Smart Starting Language** - Starts in the browser's language (`navigator.languages`; `pt` matches `pt-BR`), overridden by `?lang=pt-BR` or `?lang=pt` in the URL, overridden by the visitor's pick. Unknown values are ignored; SSR/prerender renders the default language
 - 🌍 **Language Metadata** - Shows native names, English names, and flags (if configured)
 - ✨ **Standalone Component** - No module imports needed, works with modern Angular
 

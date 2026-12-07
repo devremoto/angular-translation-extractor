@@ -26,6 +26,7 @@ npm run check-types   # tsc --noEmit — the fast correctness gate; run after ev
 npm run lint          # eslint src
 npm run compile       # clean + check-types + esbuild (dev build)
 npm run package       # production build (vscode:prepublish)
+npm run test:unit     # node:test unit tests in src/test (compiles to out/, runs the generated code in a sandbox)
 npm test              # vscode-test (integration; launches an Extension Host)
 ```
 
@@ -38,7 +39,7 @@ Debug: open in VS Code, press **F5** (Extension Development Host), open an Angul
 - `scan.ts`, `extractJsTs.ts` (Babel; only `@Component` inline `template`), `extractHtml.ts` (regex; skips pipe args & existing `| translate`).
 - `replaceSource.ts`, `keygen.ts` — string → key replacement.
 - `generate.ts` — writes per-file locale JSONs under `outputRoot`, mirroring the source tree.
-- `loader-generator.ts` — emits `tg-translate-loader.ts`, the `tg-language-selector` component (**version-aware**, see below), and the readme.
+- `loader-generator.ts` — emits `tg-translate-loader.ts`, the `tg-language-selector` component (**version-aware**, see below), `tg-language-resolver.ts` (starting language, see below), and the readme.
 - `translate.ts` / `google-translate.ts`, `reverse.ts`, `updateMainTs.ts`, `updateAngularJson.ts`, `langMeta.ts`, `utils.ts`, `types.ts`.
 
 ## Critical conventions
@@ -59,10 +60,13 @@ Runtime asset URLs (loader prefix, `main.ts` factory) come from `toServedPath(sr
 - Angular **≥ 17** → signal APIs (`input()`, `signal()`, `viewChild()`) + `@if`/`@for`.
 - Older / undetectable → legacy `@Input()` + `*ngIf`/`*ngFor` + `@ViewChild`.
 
-Both variants must stay feature-equal (direction up/down + horizontal align auto-detect, `zIndex`, customizable `whiteModeClass`/`darkModeClass`). The emitted CSS is shared. When changing the selector, update **both** `get…()` (modern) and `get…Legacy()` functions.
+Both variants must stay feature-equal (direction up/down + horizontal align auto-detect, `zIndex`, customizable `whiteModeClass`/`darkModeClass`, starting language via the resolver). The emitted CSS is shared. When changing the selector, update **both** `get…()` (modern) and `get…Legacy()` functions.
+
+### Generated starting language
+`getTgLanguageResolver()` emits `tg-language-resolver.ts`, framework-free and SSR-safe (it checks `window`, not `navigator`: Node 21+ has a `navigator` global). Order, each step overriding the previous: `navigator.languages` → `?lang=` (full or short tag; invalid ignored; remembered in sessionStorage `urlLanguage`) → the selector pick (sessionStorage `selectedLanguage`). Both selector variants call `resolveCurrentLanguage()` and `rememberSelectedLanguage()` and never touch `sessionStorage` directly. `src/test/loader-generator.test.ts` transpiles and runs the emitted code; extend it when changing either.
 
 ## When editing
 
 - Run `npm run check-types` after changes; it's the quick gate (the exe/host build is heavier).
-- The three selector emit functions return TypeScript **as template-literal strings** — keep them free of backticks; the only allowed `${…}` is `${languagesJsonUrl}`.
+- The selector and resolver emit functions return TypeScript **as template-literal strings** — keep them free of backticks and backslashes; the only allowed `${…}` is `${languagesJsonUrl}` (none in the resolver).
 - Follow the module boundaries and gotchas documented in the `i18n-extension-dev` skill.

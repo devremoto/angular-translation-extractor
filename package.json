@@ -334,6 +334,7 @@
     "pretest": "npm run compile-tests && npm run compile && npm run lint",
     "lint": "eslint src --max-warnings=999",
     "test": "vscode-test",
+    "test:unit": "npm run compile-tests && node --test \"out/test/**/*.test.js\"",
     "clean": "rimraf dist out",
     "compile": "npm run clean && npm run check-types && node esbuild.js",
     "check-types": "tsc --noEmit",
