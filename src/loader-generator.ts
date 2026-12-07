@@ -774,7 +774,7 @@ async function detectAngularMajor(workspaceRoot: string): Promise<number> {
     const pkgRaw = await fs.readFile(path.join(workspaceRoot, "package.json"), "utf8");
     const pkg = JSON.parse(pkgRaw) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
     const spec = pkg.dependencies?.["@angular/core"] ?? pkg.devDependencies?.["@angular/core"] ?? "";
-    const match = spec.match(/(d+)/);
+    const match = spec.match(/(\d+)/);
     return match ? parseInt(match[1], 10) : 0;
   } catch {
     return 0;
